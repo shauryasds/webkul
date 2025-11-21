@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import SignupForm from './components/SignupForm';
 import LoginForm from './components/LoginForm';
 import ProfilePage from './pages/ProfilePage';
+import SharedProfilePage from './pages/SharedProfilePage';
 
 // Simple authentication check
 const isAuthenticated = () => {
@@ -22,6 +23,7 @@ function App() {
       <Routes>
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
+        <Route path="/share/:token" element={<SharedProfilePage />} />
         {/* Protected Route */}
         <Route 
           path="/profile" 

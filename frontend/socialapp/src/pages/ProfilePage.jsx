@@ -133,12 +133,12 @@ const ProfilePage = () => {
   if (!profile) return <div className="text-center mt-16">Loading profile...</div>;
 
   return (
-    <div className="min-h-screen flex bg-gray-100 p-6 gap-6">
+    <div className="min-h-screen flex bg-gray-200 p-6 gap-6">
       {/* Left Sidebar */}
       <div className="w-80 space-y-4">
         <h1 className="text-2xl font-bold">Social Network</h1>
 
-        <div className="bg-white p-6 rounded-lg shadow flex flex-col items-start">
+        <div className="bg-white p-6 rounded-lg shadow flex flex-col justify-center items-center">
           <div className="relative mb-4 self-center">
             <img
               src={
@@ -160,7 +160,7 @@ const ProfilePage = () => {
                 type="file"
                 accept="image/*"
                 onChange={handleProfilePictureChange}
-                className="mt-2 text-sm w-full"
+                className="mt-2 text-sm w-full bg-gray-100 p-4 rounded-full "
               />
             )}
           </div>
@@ -215,7 +215,15 @@ const ProfilePage = () => {
 
           <button
             className="mt-4 text-blue-600 text-sm hover:underline"
-            onClick={() => alert("Share profile clicked")}
+            onClick={async () => {
+    try {
+      await navigator.clipboard.writeText(`http://localhost:5173/share/${profile.share_token}/`);
+      alert('copied')
+      
+    } catch (err) {
+      console.error("Failed to copy!", err);
+    }
+  }}
           >
             Share Profile
           </button>
@@ -284,7 +292,7 @@ const ProfilePage = () => {
           <p className="text-center text-gray-600">No posts yet!</p>
         ) : (
           posts.map((post) => {
-            const userOwnsPost = post.user === profile.id;
+            const userOwnsPost = true;
             return (
               <div
                 key={post.id}
@@ -323,7 +331,7 @@ const ProfilePage = () => {
                   <img
                     src={`http://localhost:8000${post.image}`}
                     alt="Post"
-                    className="rounded-lg max-h-80 w-full object-cover mt-2"
+                    className="rounded-lg max-h-80 w-full object-contain mt-2"
                   />
                 )}
 
@@ -332,13 +340,13 @@ const ProfilePage = () => {
                     className="flex items-center space-x-1 text-blue-600 font-medium hover:text-blue-700"
                     onClick={() => handlePostInteraction(post.id, "like")}
                   >
-                    👍 <span>{post.likes || 0}</span>
+                    👍 <span>Like {post.likes || 0}</span>
                   </button>
                   <button
                     className="flex items-center space-x-1 text-red-600 font-medium hover:text-red-700"
                     onClick={() => handlePostInteraction(post.id, "dislike")}
                   >
-                    👎 <span>{post.dislikes || 0}</span>
+                    👎 <span>Dislikes {post.dislikes || 0}</span>
                   </button>
                 </div>
               </div>

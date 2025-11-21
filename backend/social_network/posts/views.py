@@ -62,7 +62,6 @@ class DislikeView(APIView):
         return Response({"dislikes": post.dislikes}, status=200)
 
 
-# posts/views.py
 class PostDetailView(APIView):
     permission_classes = [IsAuthenticated]
 

@@ -21,6 +21,8 @@ class SignupSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop('confirm_password')  
         validated_data['password'] = make_password(validated_data['password']) 
+        username = validated_data["email"].split("@")[0]
+        validated_data["username"] = username
         return super().create(validated_data)
 
 class LoginSerializer(serializers.Serializer):
@@ -28,21 +30,30 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
     def validate(self, data):
-        user = authenticate(email=data['email'], password=data['password'])
-        if not user:
+        email = data.get('email')
+        password = data.get('password')
+
+        try:
+            user = CustomUser.objects.get(email=email)
+        except CustomUser.DoesNotExist:
             raise serializers.ValidationError("Invalid credentials.")
+
+        if not user.check_password(password):
+            raise serializers.ValidationError("Invalid credentials.")
+
         data['user'] = user
         return data
+
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ['full_name', 'email', 'date_of_birth', 'profile_picture']
-        read_only_fields = ['email']  
+        fields = ['full_name', 'email', 'date_of_birth', 'profile_picture','share_token']
+        read_only_fields = ['email','share_token']  
 
     def validate_profile_picture(self, value):
         if value.size > 2 * 1024 * 1024:
             raise serializers.ValidationError("Profile picture size cannot exceed 2MB.")
-        # Accept only images
+        
         if not value.content_type.startswith("image/"):
             raise serializers.ValidationError("Only image files are allowed.")
         return value

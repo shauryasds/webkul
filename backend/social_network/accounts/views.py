@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import ProfileSerializer, SignupSerializer, LoginSerializer
-
+from .models import User
 from rest_framework.permissions import IsAuthenticated
 
 class SignupView(APIView):
@@ -45,3 +45,14 @@ class ProfileView(APIView):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+class PublicShareUserView(APIView):
+    permission_classes = []  
+
+    def get(self, request, token):
+        try:
+            user = User.objects.get(share_token=token)
+        except User.DoesNotExist:
+            return Response({"error": "Invalid share link"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ProfileSerializer(user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
